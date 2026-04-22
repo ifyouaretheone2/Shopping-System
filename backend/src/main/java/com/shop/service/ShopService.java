@@ -7,7 +7,6 @@ import com.shop.model.OrderItem;
 import com.shop.model.Product;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -106,8 +105,7 @@ public class ShopService {
         return inventoryService.lockInventory(new HashMap<>(cart), products);
     }
 
-    @Transactional(rollbackFor = Exception.class)
-    public Order checkoutWithLock(String lockId, String customerName, String address) {
+    public synchronized Order checkoutWithLock(String lockId, String customerName, String address) {
         if (customerName == null || customerName.isBlank() || address == null || address.isBlank()) {
             inventoryService.releaseLock(lockId);
             throw new IllegalArgumentException("收货信息不能为空");
@@ -167,8 +165,7 @@ public class ShopService {
         }
     }
 
-    @Transactional(rollbackFor = Exception.class)
-    public Order checkout(String customerName, String address) {
+    public synchronized Order checkout(String customerName, String address) {
         String lockId = null;
         try {
             lockId = lockCartInventory();
