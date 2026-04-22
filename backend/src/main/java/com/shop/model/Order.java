@@ -10,6 +10,7 @@ public class Order {
     private List<OrderItem> items;
     private double totalAmount;
     private LocalDateTime createdAt;
+    private String status;
 
     public Order() {
     }
@@ -69,5 +70,13 @@ public class Order {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
     }
 }
