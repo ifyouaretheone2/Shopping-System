@@ -112,14 +112,16 @@ public class ShopService {
             inventoryService.releaseLock(lockId);
             throw new IllegalArgumentException("收货信息不能为空");
         }
-        if (cart.isEmpty()) {
-            inventoryService.releaseLock(lockId);
-            throw new IllegalArgumentException("购物车为空");
-        }
 
         InventoryLock lock = inventoryService.getLockById(lockId);
         if (lock == null || !"LOCKED".equals(lock.getStatus())) {
             throw new IllegalArgumentException("库存锁定已过期或无效，请重新下单");
+        }
+
+        Map<Long, Integer> lockedItems = lock.getLockedItems();
+        if (lockedItems == null || lockedItems.isEmpty()) {
+            inventoryService.releaseLock(lockId);
+            throw new IllegalArgumentException("锁定的商品为空");
         }
 
         Long newOrderId = orderId.getAndIncrement();
@@ -132,9 +134,15 @@ public class ShopService {
             List<OrderItem> items = new ArrayList<>();
             double total = 0.0;
             
-            for (Map.Entry<Long, Integer> entry : cart.entrySet()) {
-                Product product = products.get(entry.getKey());
+            for (Map.Entry<Long, Integer> entry : lockedItems.entrySet()) {
+                Long productId = entry.getKey();
                 int quantity = entry.getValue();
+                Product product = products.get(productId);
+                
+                if (product == null) {
+                    throw new IllegalArgumentException("商品不存在: " + productId);
+                }
+                
                 items.add(new OrderItem(product.getId(), product.getName(), quantity, product.getPrice()));
                 total += product.getPrice() * quantity;
             }
@@ -146,7 +154,10 @@ public class ShopService {
             Order order = new Order(newOrderId, customerName, address, items, total, LocalDateTime.now());
             order.setStatus("CONFIRMED");
             orders.add(order);
-            cart.clear();
+            
+            for (Long productId : lockedItems.keySet()) {
+                cart.remove(productId);
+            }
 
             return order;
 
