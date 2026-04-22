@@ -1,0 +1,51 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f5f6f8;
+    color: #222;
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+section {
+    background: #fff;
+    margin-bottom: 16px;
+    padding: 16px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+}
+
+.card {
+    border: 1px solid #e6e6e6;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+button {
+    cursor: pointer;
+    background: #1f7aec;
+    color: #fff;
+    border: 0;
+    border-radius: 6px;
+    padding: 8px 12px;
+}
+
+input {
+    padding: 8px;
+    margin-right: 8px;
+    margin-bottom: 8px;
+}
+
+.danger {
+    background: #e84b4b;
+}
